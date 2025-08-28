@@ -8,8 +8,12 @@ def to_bytecode() -> list[str]:
   v_count = 1
   for i in code:
     if i == '': continue
+    if i.startswith('//'): continue
     output_bytecode = ""
     i = i.split()
+    for idx, j in enumerate(i):
+      if j.startswith('\'') and j.endswith('\''):
+        i[idx] = ord(j[1])
     if i[0] == 'decl':
       variables[v_count+0x7e] = [i[1], 0]
       ntv[i[1]] = v_count
@@ -20,8 +24,11 @@ def to_bytecode() -> list[str]:
     if i[0] == 'addv' and i[2] == '<-':
       variables[ntv[i[1]]+0x7e][1] = variables[ntv[i[3]]+0x7e][1] + variables[ntv[i[4]]+0x7e][1]
       output_bytecode = f'ADD {hex(ntv[i[1]]+0x7e)} {variables[ntv[i[3]]+0x7e][1]} {variables[ntv[i[4]]+0x7e][1]}'
+    if i[0] == 'printintv':
+      output_bytecode = f'PRINTINTV {hex(ntv[i[1]]+0x7e)}'
     if i[0] == 'printv':
-      output_bytecode = f'PRINT {hex(ntv[i[1]]+0x7e)}'
+      output_bytecode = f'PRINTV {hex(ntv[i[1]]+0x7e)} {i[2]}'
+      
     output_bytecodes.append(output_bytecode) if output_bytecode else ...
   return output_bytecodes
 
@@ -38,17 +45,25 @@ def to_assembly() -> list[str]:
     if i[0] == 'SET':
       output_asm.append(f'ldi r0 {i[2]}')
       output_asm.append(f'str {i[1]} r0')
-      output_asm.append('ldi r0 0')
     if i[0] == 'ADD':
       output_asm.append(f'ldi r0 {i[2]}')
       output_asm.append(f'ldi r1 {i[3]}')
       output_asm.append('add r2 r0 r1')
       output_asm.append(f'str {i[1]} r2')
-      output_asm.append(f'ldi r0 0')
-      output_asm.append(f'ldi r1 0')
-      output_asm.append(f'ldi r2 0')
-    if i[0] == 'PRINT':
-      output_asm.append(f'ld {i[1]} r7')
+    if i[0] == 'PRINTINTV':
+      output_asm.append(f'ld {i[1]} r6')
+      output_asm.append(f'ldi r1 48')
+      output_asm.append(f'add r6 r6 r1')
+      output_asm.append(f'ldi r0 128')
+      output_asm.append(f'ldi r7 {i[2]}')
+      output_asm.append(f'add r6 r6 r0')
+      output_asm.append(f'sub r6 r6 r0')
+    if i[0] == 'PRINTV':
+      output_asm.append(f'ld {i[1]} r6')
+      output_asm.append(f'ldi r0 128')
+      output_asm.append(f'ldi r7 {i[2]}')
+      output_asm.append(f'add r6 r6 r0')
+      output_asm.append(f'sub r6 r6 r0')
   output_asm.append('hlt')
   return output_asm
 
