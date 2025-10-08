@@ -1,0 +1,25 @@
+decl x
+set x <- 'H'
+printv x 0
+set x <- 'e'
+printv x 1
+set x <- 'l'
+printv x 2
+set x <- 'l'
+printv x 3
+set x <- 'o'
+printv x 4
+set x <- ','
+printv x 5
+set x <- 'w'
+printv x 7
+set x <- 'o'
+printv x 8
+set x <- 'r'
+printv x 9
+set x <- 'l'
+printv x 10
+set x <- 'd'
+printv x 11
+set x <- '!'
+printv x 12
